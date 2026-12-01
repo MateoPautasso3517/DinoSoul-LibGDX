@@ -15,6 +15,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -59,6 +60,14 @@ public class PantallaJuego extends ScreenAdapter {
 
     private Music musicaFondo;
 
+    private static final float TAM_ICONO_SONIDO = 40f;
+    private static final float MARGEN_SONIDO = 16f;
+
+    private final Texture sonidoOn;
+    private final Texture sonidoOff;
+    private final Rectangle botonSonido = new Rectangle();
+    private boolean sonidoActivo = true;
+
     public PantallaJuego(DinoSoulMain main) {
         this.main = main;
         this.batch = main.getBatch();
@@ -70,6 +79,8 @@ public class PantallaJuego extends ScreenAdapter {
 
         corazon = new Texture("assets/Corazon.png");
         reloj = new Texture("assets/reloj.png");
+        sonidoOn = new Texture("assets/VolumenOn.png");
+        sonidoOff = new Texture("assets/VolumenOff.png");
         pixel = crearPixel();
     }
 
@@ -129,6 +140,7 @@ public class PantallaJuego extends ScreenAdapter {
     public void resize(int width, int height) {
         viewportJuego.update(width, height, false);
         viewportHUD.update(width, height, true);
+        actualizarAreaBotonSonido();
     }
 
     @Override
@@ -168,6 +180,8 @@ public class PantallaJuego extends ScreenAdapter {
         for (Consumible consumible : consumibles) {
             consumible.actualizarYVerificar(personaje);
         }
+
+        verificarClicSonido();
 
         tiempoJuego += delta;
     }
@@ -233,6 +247,7 @@ public class PantallaJuego extends ScreenAdapter {
 
         dibujarBarraVida();
         dibujarTemporizador();
+        dibujarIconoSonido();
 
         batch.end();
     }
@@ -312,6 +327,54 @@ public class PantallaJuego extends ScreenAdapter {
         );
     }
 
+    private void actualizarAreaBotonSonido() {
+        float x = viewportHUD.getWorldWidth() - TAM_ICONO_SONIDO - MARGEN_SONIDO;
+        float y = viewportHUD.getWorldHeight() - TAM_ICONO_SONIDO - MARGEN_SONIDO;
+        botonSonido.set(x, y, TAM_ICONO_SONIDO, TAM_ICONO_SONIDO);
+    }
+
+    private void dibujarIconoSonido() {
+        Texture textura = sonidoActivo ? sonidoOn : sonidoOff;
+        batch.draw(
+            textura,
+            botonSonido.x,
+            botonSonido.y,
+            botonSonido.width,
+            botonSonido.height
+        );
+    }
+
+    private void verificarClicSonido() {
+        if (!Gdx.input.justTouched()) {
+            return;
+        }
+
+        actualizarAreaBotonSonido();
+
+        Vector3 clicHUD = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+        viewportHUD.unproject(clicHUD);
+
+        if (botonSonido.contains(clicHUD.x, clicHUD.y)) {
+            sonidoActivo = !sonidoActivo;
+        }
+    }
+
+    private void aplicarEstadoMusica() {
+        if (musicaFondo == null) {
+            return;
+        }
+
+        if (sonidoActivo) {
+            musicaFondo.setVolume(1f);
+            if (!musicaFondo.isPlaying()) {
+                musicaFondo.play();
+            }
+        } else {
+            musicaFondo.setVolume(0f);
+            musicaFondo.stop();
+        }
+    }
+
     @Override
     public void show() {
         musicaFondo = Gdx.audio.newMusic(
@@ -319,8 +382,7 @@ public class PantallaJuego extends ScreenAdapter {
         );
 
         musicaFondo.setLooping(true);
-        musicaFondo.setVolume(1f);
-        musicaFondo.play();
+        aplicarEstadoMusica();
     }
 
     @Override
@@ -347,5 +409,8 @@ public class PantallaJuego extends ScreenAdapter {
         for (Consumible consumible : consumibles) {
             consumible.dispose();
         }
+
+        sonidoOn.dispose();
+        sonidoOff.dispose();
     }
 }
