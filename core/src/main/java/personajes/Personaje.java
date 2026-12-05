@@ -70,7 +70,7 @@ public abstract class Personaje {
         this.frame = frames[ABAJO][0];
 
         this.vidaMax = vidaMax;
-        this.vida = vidaMax;
+        this.vida = 1;
 
         this.danio = danio;
         this.arma = arma;

@@ -1,6 +1,7 @@
 package pantallas;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
@@ -53,6 +54,7 @@ public class PantallaJuego extends ScreenAdapter {
     private TiledMapTileLayer colisiones;
 
     private final List<Consumible> consumibles = new ArrayList<>();
+    private GeneradorPotenciadores generador;
 
     private final Texture corazon;
     private final Texture reloj;
@@ -106,6 +108,7 @@ public class PantallaJuego extends ScreenAdapter {
         altoMapa = altoTiles * tileAlto * UNIDAD_MUNDO;
 
         colisiones = (TiledMapTileLayer) mapa.getLayers().get("Colisiones");
+        generador = new GeneradorPotenciadores(anchoMapa, altoMapa, colisiones);
     }
 
     private void inicializarPersonaje() {
@@ -114,13 +117,6 @@ public class PantallaJuego extends ScreenAdapter {
 
         personaje = new Oliver(centroX, centroY);
 
-        consumibles.add(
-            new Limon(personaje.getX() + 2f, personaje.getY())
-        );
-
-        consumibles.add(
-            new Uva(personaje.getX() + 4f, personaje.getY())
-        );
     }
 
     private Texture crearPixel() {
@@ -181,9 +177,14 @@ public class PantallaJuego extends ScreenAdapter {
             consumible.actualizarYVerificar(personaje);
         }
 
-        verificarClicSonido();
+        verificarSonido();
 
         tiempoJuego += delta;
+
+        Consumible nuevo = generador.actualizar(delta);
+        if (nuevo != null) {
+            consumibles.add(nuevo);
+        }
     }
 
     private void actualizarCamara() {
@@ -344,19 +345,12 @@ public class PantallaJuego extends ScreenAdapter {
         );
     }
 
-    private void verificarClicSonido() {
-        if (!Gdx.input.justTouched()) {
-            return;
-        }
-
-        actualizarAreaBotonSonido();
-
-        Vector3 clicHUD = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
-        viewportHUD.unproject(clicHUD);
-
-        if (botonSonido.contains(clicHUD.x, clicHUD.y)) {
+    private void verificarSonido() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.Q)) {
             sonidoActivo = !sonidoActivo;
         }
+
+        aplicarEstadoMusica();
     }
 
     private void aplicarEstadoMusica() {
