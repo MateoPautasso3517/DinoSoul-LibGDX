@@ -15,6 +15,7 @@ public class DinoSoulMain extends Game {
     private BitmapFont fuente;
     private BitmapFont fuenteHUD;
     private BitmapFont fuenteTemporizador;
+    private BitmapFont fuentePausa;
 
     @Override
     public void create() {
@@ -33,6 +34,7 @@ public class DinoSoulMain extends Game {
         fuente = generarFuente("CherryCreamSoda-Regular.ttf", 24, Color.WHITE);
         fuenteHUD = generarFuente("Mikey.ttf", 16, Color.BLACK);
         fuenteTemporizador = generarFuente("Mikey.ttf", 24, Color.BLACK);
+        fuentePausa = generarFuente("Mikey.ttf", 72, Color.BLACK);
     }
 
     private BitmapFont generarFuente(String archivo, int tamaño, Color color) {
@@ -78,5 +80,9 @@ public class DinoSoulMain extends Game {
 
     public BitmapFont getFuenteTemporizador() {
         return fuenteTemporizador;
+    }
+
+    public BitmapFont getFuentePausa() {
+        return fuentePausa;
     }
 }

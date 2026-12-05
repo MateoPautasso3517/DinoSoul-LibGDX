@@ -4,46 +4,51 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.dinosoul.DinoSoulMain;
 
+
 public class PantallaPausa extends ScreenAdapter {
-    private static final float ANCHO_CAJA = 300f;
-    private static final float ALTO_CAJA = 450f;
-    private static final float GROSOR_BORDE = 3f;
-    private static final Color COLOR_CAJA = new Color(0.91f, 0.84f, 0.60f, 1f);
-    private static final Color COLOR_TEXTO = new Color(0.25f, 0.18f, 0.10f, 1f);
+    private static final float ANCHO_BOTON = 340f;
+    private static final float ALTO_BOTON = 110f;
+    private static final float ESPACIO_BOTONES = 24f;
 
     private final DinoSoulMain main;
     private final Batch batch;
     private final Screen pantallaAnterior;
     private final Viewport viewport;
-    private final Texture pixel;
     private final GlyphLayout glyphLayout;
+    private final Texture jugar;
+    private final Texture jugarApretado;
+    private final Texture salir;
+    private final Texture salirApretado;
+
+    private final Rectangle areaJugar = new Rectangle();
+    private final Rectangle areaSalir = new Rectangle();
+    private boolean mouseAntes;
+    private float mouseX;
+    private float mouseY;
 
 
     public PantallaPausa(DinoSoulMain main, Screen pantallaAnterior) {
         this.main = main;
         this.batch = main.getBatch();
         this.pantallaAnterior = pantallaAnterior;
-        viewport = new ScreenViewport();
-        pixel = crearPixel();
-        glyphLayout = new GlyphLayout();
-    }
 
-    private Texture crearPixel() {
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.WHITE);
-        pixmap.fill();
-        Texture textura = new Texture(pixmap);
-        pixmap.dispose();
-        return textura;
+        viewport = new ScreenViewport();
+        glyphLayout = new GlyphLayout();
+
+        jugar = new Texture("assets/botonJugar.png");
+        jugarApretado = new Texture("assets/botonJugarApretado.png");
+        salir = new Texture("assets/botonSalir.png");
+        salirApretado = new Texture("assets/botonSalirApretado.png");
     }
 
     @Override
@@ -54,23 +59,22 @@ public class PantallaPausa extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        if (quiereSalirDePausa()) {
+        if (salioConTeclado()) {
             return;
         }
+
         pantallaAnterior.render(0f);
         viewport.apply();
-        batch.setProjectionMatrix(viewport.getCamera().combined);
-        batch.begin();
-        float xCaja = (viewport.getWorldWidth() - ANCHO_CAJA) / 2f;
-        float yCaja = (viewport.getWorldHeight() - ALTO_CAJA) / 2f;
-        dibujarCaja(xCaja, yCaja);
-        dibujarTextos(xCaja, yCaja);
-        main.getFuenteHUD().getData().setScale(1f);
-        batch.setColor(Color.WHITE);
-        batch.end();
+        actualizarAreas();
+        actualizarMouse();
+        if (salioConMouse()) {
+            return;
+        }
+        dibujarMenu();
+        mouseAntes = Gdx.input.isButtonPressed(Input.Buttons.LEFT);
     }
 
-    private boolean quiereSalirDePausa() {
+    private boolean salioConTeclado() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             main.setScreen(pantallaAnterior);
             return true;
@@ -82,39 +86,96 @@ public class PantallaPausa extends ScreenAdapter {
         return false;
     }
 
-    private void dibujarCaja(float x, float y) {
-        batch.setColor(COLOR_CAJA);
-        batch.draw(pixel, x, y, ANCHO_CAJA, ALTO_CAJA);
-        batch.setColor(Color.TEAL);
-        batch.draw(pixel, x, y, ANCHO_CAJA, GROSOR_BORDE);
-        batch.draw(pixel, x, y + ALTO_CAJA - GROSOR_BORDE, ANCHO_CAJA, GROSOR_BORDE);
-        batch.draw(pixel, x, y, GROSOR_BORDE, ALTO_CAJA);
-        batch.draw(pixel, x + ANCHO_CAJA - GROSOR_BORDE, y, GROSOR_BORDE, ALTO_CAJA);
+    private boolean salioConMouse() {
+        if (soltoSobre(areaJugar)) {
+            main.setScreen(pantallaAnterior);
+            return true;
+        }
+        if (soltoSobre(areaSalir)) {
+            Gdx.app.exit();
+            return true;
+        }
+        return false;
     }
 
-    private void dibujarTextos(float xCaja, float yCaja) {
-        float centroX = xCaja + ANCHO_CAJA / 2f;
-        float y = yCaja + ALTO_CAJA - 60f;
-        dibujarTexto("JUEGO PAUSADO", 1f, centroX, y);
-        y -= 90f;
-        dibujarTexto("REANUDAR", 0.9f, centroX, y);
-        dibujarTexto("[ ESPACIO ]", 0.65f, centroX, y - 30f);
-        y -= 110f;
-        dibujarTexto("SALIR", 0.9f, centroX, y);
-        dibujarTexto("[ ESC ]", 0.65f, centroX, y - 30f);
+    private void actualizarAreas() {
+        float altoGrupo = ALTO_BOTON * 2f + ESPACIO_BOTONES;
+        float x = viewport.getWorldWidth() / 2f - ANCHO_BOTON / 2f;
+        float ySalir = viewport.getWorldHeight() / 2f - altoGrupo / 2f;
+        float yJugar = ySalir + ALTO_BOTON + ESPACIO_BOTONES;
+
+        areaJugar.set(x, yJugar, ANCHO_BOTON, ALTO_BOTON);
+        areaSalir.set(x, ySalir, ANCHO_BOTON, ALTO_BOTON);
     }
 
-    private void dibujarTexto(String texto, float escala, float centroX, float y) {
+    private void actualizarMouse() {
+        Vector3 mouse = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+        viewport.unproject(mouse);
+        mouseX = mouse.x;
+        mouseY = mouse.y;
+    }
+
+    private void dibujarMenu() {
+        batch.setProjectionMatrix(viewport.getCamera().combined);
+        batch.begin();
+        batch.setColor(Color.WHITE);
+        dibujarTitulo();
+        dibujarBoton(areaJugar, jugar, jugarApretado);
+        dibujarBoton(areaSalir, salir, salirApretado);
         BitmapFont fuente = main.getFuenteHUD();
-        fuente.getData().setScale(escala);
-        fuente.setColor(COLOR_TEXTO);
+        fuente.getData().setScale(1f);
+        fuente.setColor(Color.WHITE);
+        batch.end();
+    }
+
+    private void dibujarTitulo() {
+        BitmapFont fuente = main.getFuentePausa();
+        fuente.getData().setScale(1f);
+        fuente.setColor(Color.GREEN);
+
+        String texto = "JUEGO PAUSADO";
+
         glyphLayout.setText(fuente, texto);
-        float x = centroX - glyphLayout.width / 2f;
+
+        float x = viewport.getWorldWidth() / 2f - glyphLayout.width / 2f;
+        float y = viewport.getWorldHeight() - 40f;
+
         fuente.draw(batch, texto, x, y);
     }
 
+    private void dibujarBoton(Rectangle area, Texture normal, Texture apretado) {
+        Texture textura = normal;
+        if (estaApretado(area)) {
+            textura = apretado;
+        }
+        batch.draw(textura, area.x, area.y, area.width, area.height);
+    }
+
+    private boolean estaApretado(Rectangle area) {
+        if (!Gdx.input.isButtonPressed(Input.Buttons.LEFT)) {
+            return false;
+        }
+        return area.contains(mouseX, mouseY);
+    }
+
+    private boolean soltoSobre(Rectangle area) {
+        boolean mouseAhora = Gdx.input.isButtonPressed(Input.Buttons.LEFT);
+        boolean solto = mouseAntes && !mouseAhora;
+        if (solto == false) {
+            return false;
+        }
+        return area.contains(mouseX, mouseY);
+    }
     @Override
     public void dispose() {
-        pixel.dispose();
+        jugar.dispose();
+        jugarApretado.dispose();
+        salir.dispose();
+        salirApretado.dispose();
     }
+
+
+
+
+
 }
