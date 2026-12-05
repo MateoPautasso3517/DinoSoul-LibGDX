@@ -142,16 +142,21 @@ public class PantallaJuego extends ScreenAdapter {
     @Override
     public void render(float delta) {
 
+        if (delta == 0f) {
+            dibujarJuego();
+            dibujarHUD();
+            return;
+        }
+
         if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.SPACE)) {
             if (musicaFondo != null) musicaFondo.pause();
-
             main.setScreen(new PantallaPausa(main, this));
             return;
         }
-            actualizarJuego(delta);
-            dibujarJuego();
-            dibujarHUD();
 
+        actualizarJuego(delta);
+        dibujarJuego();
+        dibujarHUD();
     }
 
 
@@ -371,11 +376,12 @@ public class PantallaJuego extends ScreenAdapter {
 
     @Override
     public void show() {
-        musicaFondo = Gdx.audio.newMusic(
-            Gdx.files.internal("sonidos/musica_fondo.wav")
-        );
-
-        musicaFondo.setLooping(true);
+        if (musicaFondo == null) {
+            musicaFondo = Gdx.audio.newMusic(
+                Gdx.files.internal("sonidos/musica_fondo.wav")
+            );
+            musicaFondo.setLooping(true);
+        }
         aplicarEstadoMusica();
     }
 

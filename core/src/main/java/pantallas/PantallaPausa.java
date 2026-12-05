@@ -1,7 +1,7 @@
 package pantallas;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -14,20 +14,24 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.dinosoul.DinoSoulMain;
 
 public class PantallaPausa extends ScreenAdapter {
+    private static final float ANCHO_CAJA = 300f;
+    private static final float ALTO_CAJA = 450f;
+    private static final float GROSOR_BORDE = 3f;
+    private static final Color COLOR_CAJA = new Color(0.91f, 0.84f, 0.60f, 1f);
+    private static final Color COLOR_TEXTO = new Color(0.25f, 0.18f, 0.10f, 1f);
 
     private final DinoSoulMain main;
     private final Batch batch;
-    private final com.badlogic.gdx.Screen pantallaAnterior;
-
+    private final Screen pantallaAnterior;
     private final Viewport viewport;
     private final Texture pixel;
     private final GlyphLayout glyphLayout;
 
-    public PantallaPausa(DinoSoulMain main, com.badlogic.gdx.Screen pantallaAnterior) {
+
+    public PantallaPausa(DinoSoulMain main, Screen pantallaAnterior) {
         this.main = main;
         this.batch = main.getBatch();
         this.pantallaAnterior = pantallaAnterior;
-
         viewport = new ScreenViewport();
         pixel = crearPixel();
         glyphLayout = new GlyphLayout();
@@ -50,83 +54,64 @@ public class PantallaPausa extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        if(Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            main.setScreen(pantallaAnterior);
+        if (quiereSalirDePausa()) {
             return;
         }
-
-        if(Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            Gdx.app.exit();
-            return;
-        }
-
         pantallaAnterior.render(0f);
         viewport.apply();
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
-
-        float anchoCaja = 300f;
-        float altoCaja = 450f;
-        float xCaja = (viewport.getWorldWidth() - anchoCaja) / 2f;
-        float yCaja = (viewport.getWorldHeight() - altoCaja) / 2f;
-
-        batch.setColor(0.91f, 0.84f, 0.60f, 1.0f);
-        batch.draw(pixel, xCaja, yCaja, anchoCaja, altoCaja);
-
-        batch.setColor(Color.TEAL);
-        batch.draw(pixel, xCaja, yCaja, anchoCaja, 3f); // Borde inferior
-        batch.draw(pixel, xCaja, yCaja + altoCaja - 3f, anchoCaja, 3f); // Borde superior
-        batch.draw(pixel, xCaja, yCaja, 3f, altoCaja); // Borde izquierdo
-        batch.draw(pixel, xCaja + anchoCaja - 3f, yCaja, 3f, altoCaja); // Borde derecho
-
-        BitmapFont fuente = main.getFuenteHUD();
-        fuente.setColor(Color.BLACK);
-
-
-
-        fuente.getData().setScale(1.0f);
-        fuente.setColor(new Color(0.25f, 0.18f, 0.10f, 1f));
-        String textoTitulo = "JUEGO PAUSADO";
-        glyphLayout.setText(fuente, textoTitulo);
-        float xTitulo = xCaja + (anchoCaja - glyphLayout.width) / 2f;
-        float yTitulo = yCaja + altoCaja - 60f;
-        fuente.draw(batch, textoTitulo, xTitulo, yTitulo);
-
-
-        fuente.getData().setScale(0.9f);
-        String textoReanudar = "REANUDAR";
-        glyphLayout.setText(fuente, textoReanudar);
-        float xReanudar = xCaja + (anchoCaja - glyphLayout.width) / 2f;
-        float yReanudar = yTitulo - 90f;
-        fuente.draw(batch, textoReanudar, xReanudar, yReanudar);
-
-        fuente.getData().setScale(0.65f);
-        String textoEspacio = "[ ESPACIO ]";
-        glyphLayout.setText(fuente, textoEspacio);
-        float xEspacio = xCaja + (anchoCaja - glyphLayout.width) / 2f;
-        fuente.draw(batch, textoEspacio, xEspacio, yReanudar - 30f);
-
-
-
-        fuente.getData().setScale(0.9f);
-        String textoSalir = "SALIR";
-        glyphLayout.setText(fuente, textoSalir);
-        float xSalir = xCaja + (anchoCaja - glyphLayout.width) / 2f;
-        float ySalir = yReanudar - 110f;
-        fuente.draw(batch, textoSalir, xSalir, ySalir);
-
-        fuente.getData().setScale(0.65f);
-        String textoEsc = "[ ESC ]";
-        glyphLayout.setText(fuente, textoEsc);
-        float xEsc = xCaja + (anchoCaja - glyphLayout.width) / 2f;
-        fuente.draw(batch, textoEsc, xEsc, ySalir - 30f);
-
-
-        fuente.getData().setScale(1.0f);
+        float xCaja = (viewport.getWorldWidth() - ANCHO_CAJA) / 2f;
+        float yCaja = (viewport.getWorldHeight() - ALTO_CAJA) / 2f;
+        dibujarCaja(xCaja, yCaja);
+        dibujarTextos(xCaja, yCaja);
+        main.getFuenteHUD().getData().setScale(1f);
         batch.setColor(Color.WHITE);
         batch.end();
     }
 
+    private boolean quiereSalirDePausa() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            main.setScreen(pantallaAnterior);
+            return true;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            Gdx.app.exit();
+            return true;
+        }
+        return false;
+    }
+
+    private void dibujarCaja(float x, float y) {
+        batch.setColor(COLOR_CAJA);
+        batch.draw(pixel, x, y, ANCHO_CAJA, ALTO_CAJA);
+        batch.setColor(Color.TEAL);
+        batch.draw(pixel, x, y, ANCHO_CAJA, GROSOR_BORDE);
+        batch.draw(pixel, x, y + ALTO_CAJA - GROSOR_BORDE, ANCHO_CAJA, GROSOR_BORDE);
+        batch.draw(pixel, x, y, GROSOR_BORDE, ALTO_CAJA);
+        batch.draw(pixel, x + ANCHO_CAJA - GROSOR_BORDE, y, GROSOR_BORDE, ALTO_CAJA);
+    }
+
+    private void dibujarTextos(float xCaja, float yCaja) {
+        float centroX = xCaja + ANCHO_CAJA / 2f;
+        float y = yCaja + ALTO_CAJA - 60f;
+        dibujarTexto("JUEGO PAUSADO", 1f, centroX, y);
+        y -= 90f;
+        dibujarTexto("REANUDAR", 0.9f, centroX, y);
+        dibujarTexto("[ ESPACIO ]", 0.65f, centroX, y - 30f);
+        y -= 110f;
+        dibujarTexto("SALIR", 0.9f, centroX, y);
+        dibujarTexto("[ ESC ]", 0.65f, centroX, y - 30f);
+    }
+
+    private void dibujarTexto(String texto, float escala, float centroX, float y) {
+        BitmapFont fuente = main.getFuenteHUD();
+        fuente.getData().setScale(escala);
+        fuente.setColor(COLOR_TEXTO);
+        glyphLayout.setText(fuente, texto);
+        float x = centroX - glyphLayout.width / 2f;
+        fuente.draw(batch, texto, x, y);
+    }
 
     @Override
     public void dispose() {

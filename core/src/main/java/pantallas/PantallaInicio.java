@@ -57,17 +57,19 @@ public class PantallaInicio extends ScreenAdapter {
 
         dibujarTextoCentrado("CONTROLES", centroX, y);
         y -= 50;
-
-        dibujarTextoCentrado("W / A / S / D - Moverse", centroX, y);
+        dibujarTextoCentrado("W / A / S / D o flechas - Moverse", centroX, y);
         y -= 40;
-
-        dibujarTextoCentrado("ESPACIO - Atacar", centroX, y);
+        dibujarTextoCentrado("CLICK DERECHO - Atacar", centroX, y);
         y -= 40;
-
+        dibujarTextoCentrado("ESPACIO - Pausa", centroX, y);
+        y -= 40;
+        dibujarTextoCentrado("Q - Silenciar musica", centroX, y);
+        y -= 40;
         dibujarTextoCentrado("R - Reiniciar (al morir)", centroX, y);
         y -= 70;
-
         dibujarTextoCentrado("Presiona ENTER para empezar", centroX, y);
+
+
 
         batch.end();
     }
