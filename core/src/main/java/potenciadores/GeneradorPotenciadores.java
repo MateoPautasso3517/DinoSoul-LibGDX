@@ -20,20 +20,25 @@ public class GeneradorPotenciadores {
 
     public Consumible actualizar(float delta) {
         tiempoHastaProximo -= delta;
+
         if (tiempoHastaProximo > 0f) {
             return null;
         }
+
         tiempoHastaProximo = (float) Aleatorio.generarDouble(4, 6);
         return crearAleatorio();
     }
 
     private Consumible crearAleatorio() {
+
         for (int i = 0; i < INTENTOS; i++) {
             float x = (float) Aleatorio.generarDouble(0, anchoMapa - 1);
             float y = (float) Aleatorio.generarDouble(0, altoMapa - 1);
+
             if (hayPared(x, y) == false) {
                 return elegir(x, y);
             }
+
         }
         return null;
     }
@@ -41,11 +46,13 @@ public class GeneradorPotenciadores {
     private boolean hayPared(float x, float y) {
         int tileX = (int) x;
         int tileY = (int) y;
+
         if (tileX < 0 || tileY < 0
             || tileX >= colisiones.getWidth()
             || tileY >= colisiones.getHeight()) {
             return true;
         }
+
         return colisiones.getCell(tileX, tileY) != null;
     }
 
@@ -55,18 +62,23 @@ public class GeneradorPotenciadores {
         if (sorteo < 100) {
             return new Cereza(x, y);
         }
+
         if (sorteo < 200) {
             return new Frutilla(x, y);
         }
+
         if (sorteo < 300) {
             return new Banana(x, y);
         }
+
         if (sorteo < 330) {
             return new Sandia(x, y);
         }
+
         if (sorteo < 350) {
             return new Limon(x, y);
         }
+
         return new Uva(x, y);
     }
 

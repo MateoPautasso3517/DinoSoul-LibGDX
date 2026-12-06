@@ -24,6 +24,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.dinosoul.DinoSoulMain;
 import enemigos.Blueberry;
 import enemigos.Enemigo;
+import enemigos.GeneradorEnemigos;
 import personajes.Oliver;
 import personajes.Personaje;
 import potenciadores.*;
@@ -58,6 +59,7 @@ public class PantallaJuego extends ScreenAdapter {
     private GeneradorPotenciadores generador;
 
     private final List<Enemigo> enemigos = new ArrayList<>();
+    private GeneradorEnemigos generadorEnemigos;
 
     private final Texture corazon;
     private final Texture reloj;
@@ -112,6 +114,7 @@ public class PantallaJuego extends ScreenAdapter {
 
         colisiones = (TiledMapTileLayer) mapa.getLayers().get("Colisiones");
         generador = new GeneradorPotenciadores(anchoMapa, altoMapa, colisiones);
+        generadorEnemigos = new GeneradorEnemigos(anchoMapa, altoMapa, colisiones);
     }
 
     private void inicializarPersonaje() {
@@ -119,8 +122,6 @@ public class PantallaJuego extends ScreenAdapter {
         float centroY = altoMapa / 2f;
 
         personaje = new Oliver(centroX, centroY);
-
-        enemigos.add(new Blueberry(centroX + 4f, centroY));
 
     }
 
@@ -198,6 +199,12 @@ public class PantallaJuego extends ScreenAdapter {
         verificarSonido();
 
         tiempoJuego += delta;
+
+        OrthographicCamera camara = (OrthographicCamera) viewportJuego.getCamera();
+        Enemigo nuevoEnemigo = generadorEnemigos.actualizar(delta, camara);
+        if (nuevoEnemigo != null) {
+            enemigos.add(nuevoEnemigo);
+        }
 
         Consumible nuevo = generador.actualizar(delta);
         if (nuevo != null) {

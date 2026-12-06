@@ -64,8 +64,6 @@ public class PantallaInicio extends ScreenAdapter {
         dibujarTextoCentrado("ESPACIO - Pausa", centroX, y);
         y -= 40;
         dibujarTextoCentrado("Q - Silenciar musica", centroX, y);
-        y -= 40;
-        dibujarTextoCentrado("R - Reiniciar (al morir)", centroX, y);
         y -= 70;
         dibujarTextoCentrado("Presiona ENTER para empezar", centroX, y);
 
