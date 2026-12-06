@@ -50,6 +50,9 @@ public abstract class Personaje {
     private float bonusDanio;
     private float tiempoBonusDanio;
 
+    private float ralentizacion;
+    private float tiempoRalentizacion;
+
     public Personaje(
         float x,
         float y,
@@ -85,7 +88,6 @@ public abstract class Personaje {
         actualizarMovimiento(delta, colisiones);
         actualizarArma(delta, mouseX, mouseY);
         actualizarBonus(delta);
-        restarVidaConBoton();
     }
 
     private void actualizarMovimiento(
@@ -196,6 +198,7 @@ public abstract class Personaje {
     private void actualizarBonus(float delta) {
         actualizarBonusVelocidad(delta);
         actualizarBonusDanio(delta);
+        actualizarRalentizacion(delta);
     }
 
     private void actualizarBonusVelocidad(float delta) {
@@ -235,6 +238,21 @@ public abstract class Personaje {
             } else if (tinte == Color.BROWN) {
                 setTinte(Color.YELLOW);
             }
+        }
+    }
+
+    private void actualizarRalentizacion(float delta) {
+        if (tiempoRalentizacion <= 0f) {
+            return;
+        }
+
+        tiempoRalentizacion -= delta;
+
+        if (tiempoRalentizacion <= 0f) {
+            velocidad += ralentizacion;
+            ralentizacion = 0f;
+            tiempoRalentizacion = 0f;
+            setTinte(Color.WHITE);
         }
     }
 
@@ -291,6 +309,17 @@ public abstract class Personaje {
         tiempoBonus = duracion;
     }
 
+    public void restarVelocidad(float porcentaje, float duracion) {
+        velocidad += ralentizacion;
+
+        ralentizacion = velocidad * porcentaje;
+        velocidad -= ralentizacion;
+
+        tiempoRalentizacion = duracion;
+    }
+
+
+
     public void agregarDanio(float cantidad, float duracion) {
         danio -= bonusDanio;
 
@@ -300,9 +329,10 @@ public abstract class Personaje {
         tiempoBonusDanio = duracion;
     }
 
-    public void restarVidaConBoton() {
-        if (vida > 0 && Gdx.input.isKeyPressed(Input.Keys.R)) {
-            vida--;
+    public void recibirDanio(int cantidad) {
+        vida -= cantidad;
+        if (vida < 0) {
+            vida = 0;
         }
     }
 

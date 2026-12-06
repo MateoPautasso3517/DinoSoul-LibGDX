@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 public abstract class Arma {
@@ -30,6 +31,7 @@ public abstract class Arma {
     protected float angulo;
 
     protected boolean atacando = false;
+    private boolean yaGolpeo;
 
     protected float tiempoAtaque = 0f;
     protected float avance = 0f;
@@ -116,10 +118,29 @@ public abstract class Arma {
     private void iniciarAtaque() {
         atacando = true;
         tiempoAtaque = 0f;
+        yaGolpeo = false;
 
         if (sonido != null) {
             sonido.play();
         }
+    }
+
+    public boolean puedeGolpear() {
+        if (!atacando || yaGolpeo) {
+            return false;
+        }
+
+        yaGolpeo = true;
+        return true;
+    }
+
+    public Rectangle obtenerLimites() {
+        return new Rectangle(
+            x - alto / 2f,
+            y - alto / 2f,
+            alto,
+            alto
+        );
     }
 
     private void actualizarAvance(float mouseX, float mouseY) {

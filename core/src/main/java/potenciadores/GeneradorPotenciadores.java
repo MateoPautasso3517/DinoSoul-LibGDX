@@ -23,7 +23,7 @@ public class GeneradorPotenciadores {
         if (tiempoHastaProximo > 0f) {
             return null;
         }
-        tiempoHastaProximo = (float) Aleatorio.generarDouble(6, 10);
+        tiempoHastaProximo = (float) Aleatorio.generarDouble(4, 6);
         return crearAleatorio();
     }
 

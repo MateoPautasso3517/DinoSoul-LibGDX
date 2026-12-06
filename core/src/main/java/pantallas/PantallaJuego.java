@@ -22,7 +22,8 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.dinosoul.DinoSoulMain;
-import pantallas.PantallaPausa;
+import enemigos.Blueberry;
+import enemigos.Enemigo;
 import personajes.Oliver;
 import personajes.Personaje;
 import potenciadores.*;
@@ -55,6 +56,8 @@ public class PantallaJuego extends ScreenAdapter {
 
     private final List<Consumible> consumibles = new ArrayList<>();
     private GeneradorPotenciadores generador;
+
+    private final List<Enemigo> enemigos = new ArrayList<>();
 
     private final Texture corazon;
     private final Texture reloj;
@@ -116,6 +119,8 @@ public class PantallaJuego extends ScreenAdapter {
         float centroY = altoMapa / 2f;
 
         personaje = new Oliver(centroX, centroY);
+
+        enemigos.add(new Blueberry(centroX + 4f, centroY));
 
     }
 
@@ -184,6 +189,8 @@ public class PantallaJuego extends ScreenAdapter {
             colisiones
         );
 
+        golpearEnemigos();
+
         for (Consumible consumible : consumibles) {
             consumible.actualizarYVerificar(personaje);
         }
@@ -195,6 +202,21 @@ public class PantallaJuego extends ScreenAdapter {
         Consumible nuevo = generador.actualizar(delta);
         if (nuevo != null) {
             consumibles.add(nuevo);
+        }
+
+        for (Enemigo enemigo : enemigos) {
+            enemigo.actualizar(delta, personaje, colisiones);
+        }
+    }
+
+    private void golpearEnemigos() {
+        if (personaje.getArma() != null && personaje.getArma().puedeGolpear()) {
+            for (Enemigo enemigo : enemigos) {
+                if (enemigo.estaVivo()
+                    && personaje.getArma().obtenerLimites().overlaps(enemigo.obtenerLimites())) {
+                    enemigo.recibirDanio((int) personaje.getDanio());
+                }
+            }
         }
     }
 
@@ -243,6 +265,10 @@ public class PantallaJuego extends ScreenAdapter {
 
         for (Consumible consumible : consumibles) {
             consumible.dibujar(batch);
+        }
+
+        for (Enemigo enemigo : enemigos) {
+            enemigo.dibujar(batch);
         }
 
         batch.end();
@@ -414,6 +440,10 @@ public class PantallaJuego extends ScreenAdapter {
 
         for (Consumible consumible : consumibles) {
             consumible.dispose();
+        }
+
+        for (Enemigo enemigo : enemigos) {
+            enemigo.dispose();
         }
 
         sonidoOn.dispose();
