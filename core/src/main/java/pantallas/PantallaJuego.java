@@ -155,6 +155,12 @@ public class PantallaJuego extends ScreenAdapter {
         }
 
         actualizarJuego(delta);
+
+        if (personaje.getVida() <= 0) {
+            main.setScreen(new PantallaDerrota(main, this));
+            return;
+        }
+
         dibujarJuego();
         dibujarHUD();
     }

@@ -85,6 +85,7 @@ public abstract class Personaje {
         actualizarMovimiento(delta, colisiones);
         actualizarArma(delta, mouseX, mouseY);
         actualizarBonus(delta);
+        restarVidaConBoton();
     }
 
     private void actualizarMovimiento(
@@ -297,6 +298,12 @@ public abstract class Personaje {
         danio += bonusDanio;
 
         tiempoBonusDanio = duracion;
+    }
+
+    public void restarVidaConBoton() {
+        if (vida > 0 && Gdx.input.isKeyPressed(Input.Keys.R)) {
+            vida--;
+        }
     }
 
     public void dispose() {
