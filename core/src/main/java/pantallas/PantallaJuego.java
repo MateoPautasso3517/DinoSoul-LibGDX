@@ -245,7 +245,7 @@ public class PantallaJuego extends ScreenAdapter {
 
                     enemigo.recibirDanio((int) personaje.getDanio());
 
-                    if (yaSono == false) {
+                    if (!yaSono) {
                         enemigo.sonarDanio();
                         yaSono = true;
                     }
@@ -446,10 +446,12 @@ public class PantallaJuego extends ScreenAdapter {
         if (!aviso2Minutos && tiempoJuego >= 120f) {
             aviso2Minutos = true;
             tiempoAviso = 2f;
+            sonidoAlarma.play();
         }
         if (!aviso4Minutos && tiempoJuego >= 240f) {
             aviso4Minutos = true;
             tiempoAviso = 2f;
+            sonidoAlarma.play();
         }
 
         if (tiempoAviso > 0f) {

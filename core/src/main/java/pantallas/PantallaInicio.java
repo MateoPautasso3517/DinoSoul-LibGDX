@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -21,10 +22,16 @@ public class PantallaInicio extends ScreenAdapter {
     private final Viewport viewport = new ScreenViewport();
     private final GlyphLayout layout = new GlyphLayout();
 
+    private Texture fondo;
+
     public PantallaInicio(DinoSoulMain main) {
         this.main = main;
         this.batch = main.getBatch();
         this.font = main.getFuente();
+
+        fondo = new Texture(
+            Gdx.files.internal("assets/pantallaInicio.jpeg")
+        );
     }
 
     @Override
@@ -48,26 +55,17 @@ public class PantallaInicio extends ScreenAdapter {
         ScreenUtils.clear(Color.BLACK);
 
         viewport.apply();
-        batch.setProjectionMatrix(viewport.getCamera().combined);
+        batch.setProjectionMatrix(
+            viewport.getCamera().combined
+        );
 
-        float centroX = viewport.getWorldWidth() / 2;
-        float y = viewport.getWorldHeight() / 2 + 100;
+        float ancho = viewport.getWorldWidth();
+        float alto = viewport.getWorldHeight();
 
         batch.begin();
 
-        dibujarTextoCentrado("CONTROLES", centroX, y);
-        y -= 50;
-        dibujarTextoCentrado("W / A / S / D o flechas - Moverse", centroX, y);
-        y -= 40;
-        dibujarTextoCentrado("CLICK DERECHO - Atacar", centroX, y);
-        y -= 40;
-        dibujarTextoCentrado("ESPACIO - Pausa", centroX, y);
-        y -= 40;
-        dibujarTextoCentrado("Q - Silenciar musica", centroX, y);
-        y -= 70;
-        dibujarTextoCentrado("Presiona ENTER para empezar", centroX, y);
-
-
+        // Dibujar imagen de fondo
+        batch.draw(fondo, 0, 0, ancho, alto);
 
         batch.end();
     }
