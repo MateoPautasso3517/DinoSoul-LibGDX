@@ -4,12 +4,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
@@ -66,6 +68,7 @@ public class PantallaJuego extends ScreenAdapter {
     private final Texture pixel;
 
     private Music musicaFondo;
+    private Sound sonidoAlarma;
 
     private static final float TAM_ICONO_SONIDO = 40f;
     private static final float MARGEN_SONIDO = 16f;
@@ -74,6 +77,11 @@ public class PantallaJuego extends ScreenAdapter {
     private final Texture sonidoOff;
     private final Rectangle botonSonido = new Rectangle();
     private boolean sonidoActivo = true;
+
+    private final GlyphLayout avisoLayout = new GlyphLayout();
+    private float tiempoAviso;
+    private boolean aviso2Minutos;
+    private boolean aviso4Minutos;
 
     public PantallaJuego(DinoSoulMain main) {
         this.main = main;
@@ -89,6 +97,13 @@ public class PantallaJuego extends ScreenAdapter {
         sonidoOn = new Texture("assets/VolumenOn.png");
         sonidoOff = new Texture("assets/VolumenOff.png");
         pixel = crearPixel();
+
+        if (sonidoAlarma == null) {
+            sonidoAlarma = Gdx.audio.newSound(
+                Gdx.files.internal("sonidos/Alarma.wav")
+            );
+        }
+
     }
 
     private void inicializarMapa() {
@@ -200,8 +215,10 @@ public class PantallaJuego extends ScreenAdapter {
 
         tiempoJuego += delta;
 
+        actualizarAviso(delta);
+
         OrthographicCamera camara = (OrthographicCamera) viewportJuego.getCamera();
-        Enemigo nuevoEnemigo = generadorEnemigos.actualizar(delta, camara);
+        Enemigo nuevoEnemigo = generadorEnemigos.actualizar(delta, camara, tiempoJuego);
         if (nuevoEnemigo != null) {
             enemigos.add(nuevoEnemigo);
         }
@@ -217,11 +234,21 @@ public class PantallaJuego extends ScreenAdapter {
     }
 
     private void golpearEnemigos() {
+
         if (personaje.getArma() != null && personaje.getArma().puedeGolpear()) {
+
+            boolean yaSono = false;
+
             for (Enemigo enemigo : enemigos) {
-                if (enemigo.estaVivo()
-                    && personaje.getArma().obtenerLimites().overlaps(enemigo.obtenerLimites())) {
+
+                if (enemigo.estaVivo() && personaje.getArma().obtenerLimites().overlaps(enemigo.obtenerLimites())) {
+
                     enemigo.recibirDanio((int) personaje.getDanio());
+
+                    if (yaSono == false) {
+                        enemigo.sonarDanio();
+                        yaSono = true;
+                    }
                 }
             }
         }
@@ -293,6 +320,8 @@ public class PantallaJuego extends ScreenAdapter {
         dibujarBarraVida();
         dibujarTemporizador();
         dibujarIconoSonido();
+
+        dibujarAviso();
 
         batch.end();
     }
@@ -413,12 +442,49 @@ public class PantallaJuego extends ScreenAdapter {
         }
     }
 
+    private void actualizarAviso(float delta) {
+        if (!aviso2Minutos && tiempoJuego >= 120f) {
+            aviso2Minutos = true;
+            tiempoAviso = 2f;
+        }
+        if (!aviso4Minutos && tiempoJuego >= 240f) {
+            aviso4Minutos = true;
+            tiempoAviso = 2f;
+        }
+
+        if (tiempoAviso > 0f) {
+            tiempoAviso -= delta;
+        }
+
+    }
+
+    private void dibujarAviso() {
+        if (tiempoAviso <= 0f) {
+            return;
+        }
+
+        BitmapFont fuente = main.getFuente();
+        fuente.getData().setScale(1f);
+        fuente.setColor(Color.RED);
+
+        String texto = "los dinosaurios se estan enfadando...";
+        avisoLayout.setText(fuente, texto);
+
+        float x = viewportHUD.getWorldWidth() / 2f - avisoLayout.width / 2f;
+        float y = viewportHUD.getWorldHeight() - 80f;
+        fuente.draw(batch, texto, x, y);
+
+        fuente.setColor(Color.WHITE);
+    }
+
     @Override
     public void show() {
         if (musicaFondo == null) {
             musicaFondo = Gdx.audio.newMusic(
                 Gdx.files.internal("sonidos/musica_fondo.wav")
             );
+
+            musicaFondo.setVolume(0.2f);
             musicaFondo.setLooping(true);
         }
         aplicarEstadoMusica();

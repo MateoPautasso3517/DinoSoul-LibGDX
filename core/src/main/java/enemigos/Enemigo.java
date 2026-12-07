@@ -200,11 +200,13 @@ public abstract class Enemigo {
             vida = 0;
         }
 
-        sonidoDanio.play();
-
         recibiendoDanio = true;
         atacando = false;
         tiempoAnim = 0f;
+    }
+
+    public void sonarDanio() {
+        sonidoDanio.play();
     }
 
     public boolean estaVivo() {

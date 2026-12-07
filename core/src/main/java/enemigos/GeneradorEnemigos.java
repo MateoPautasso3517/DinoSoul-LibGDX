@@ -20,17 +20,24 @@ public class GeneradorEnemigos {
         this.colisiones = colisiones;
     }
 
-    public Enemigo actualizar(float delta, OrthographicCamera camara) {
-
+    public Enemigo actualizar(float delta, OrthographicCamera camara, float tiempoJuego) {
         tiempoHastaProximo -= delta;
-
         if (tiempoHastaProximo > 0f) {
             return null;
         }
-
-        tiempoHastaProximo = Aleatorio.generarEntero(3, 5);
+        tiempoHastaProximo = esperaSegunTiempo(tiempoJuego);
         return crearAfuera(camara);
     }
+    private int esperaSegunTiempo(float tiempoJuego) {
+        if (tiempoJuego >= 240f) {
+            return Aleatorio.generarEntero(1, 2);
+        }
+        if (tiempoJuego >= 120f) {
+            return Aleatorio.generarEntero(2, 3);
+        }
+        return Aleatorio.generarEntero(3, 5);
+    }
+
     private Enemigo crearAfuera(OrthographicCamera camara) {
         float mitadAncho = camara.viewportWidth * camara.zoom / 2f;
         float mitadAlto = camara.viewportHeight * camara.zoom / 2f;

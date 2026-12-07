@@ -3,6 +3,7 @@ package personajes;
 import armas.Arma;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -53,6 +54,8 @@ public abstract class Personaje {
     private float ralentizacion;
     private float tiempoRalentizacion;
 
+    private Sound sonidoDanio;
+
     public Personaje(
         float x,
         float y,
@@ -77,6 +80,15 @@ public abstract class Personaje {
 
         this.danio = danio;
         this.arma = arma;
+
+
+        if (sonidoDanio == null) {
+            sonidoDanio = Gdx.audio.newSound(
+                Gdx.files.internal("sonidos/recibirDanioPersonaje.wav")
+            );
+        }
+
+
     }
 
     public void actualizar(
@@ -334,6 +346,8 @@ public abstract class Personaje {
         if (vida < 0) {
             vida = 0;
         }
+
+        sonidoDanio.play();
     }
 
     public void dispose() {
