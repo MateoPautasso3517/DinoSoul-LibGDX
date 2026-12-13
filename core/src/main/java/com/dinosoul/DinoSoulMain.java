@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import pantallas.PantallaHistoria;
 import pantallas.PantallaInicio;
 
 public class DinoSoulMain extends Game {
@@ -23,7 +24,7 @@ public class DinoSoulMain extends Game {
         inicializarFuentes();
 
 
-        setScreen(new PantallaInicio(this));
+        setScreen(new PantallaHistoria(this));
     }
 
     private void inicializarBatch() {

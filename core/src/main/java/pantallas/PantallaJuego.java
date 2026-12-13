@@ -137,7 +137,6 @@ public class PantallaJuego extends ScreenAdapter {
         float centroY = altoMapa / 2f;
 
         personaje = new Oliver(centroX, centroY);
-        consumibles.add(new Alfajor(centroX + 5, centroY));
     }
 
     private Texture crearPixel() {
