@@ -19,6 +19,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -27,9 +28,12 @@ import com.dinosoul.DinoSoulMain;
 import enemigos.Blueberry;
 import enemigos.Enemigo;
 import enemigos.GeneradorEnemigos;
+import jefes.Britany;
+import jefes.Jefe;
 import personajes.Oliver;
 import personajes.Personaje;
 import potenciadores.*;
+import utilidades.Aleatorio;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,6 +86,13 @@ public class PantallaJuego extends ScreenAdapter {
     private float tiempoAviso;
     private boolean aviso2Minutos;
     private boolean aviso4Minutos;
+
+    private Jefe jefe;
+    private boolean jefeAparecio;
+    private int faseCamara;
+    private float tiempoCamara;
+    private final Vector2 camaraDesde = new Vector2();
+    private final Vector2 camaraHasta = new Vector2();
 
     public PantallaJuego(DinoSoulMain main) {
         this.main = main;
@@ -217,13 +228,32 @@ public class PantallaJuego extends ScreenAdapter {
         actualizarAviso(delta);
 
         OrthographicCamera camara = (OrthographicCamera) viewportJuego.getCamera();
-        Enemigo nuevoEnemigo = generadorEnemigos.actualizar(delta, camara, tiempoJuego);
 
-        if (nuevoEnemigo != null) {
-            enemigos.add(nuevoEnemigo);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.T)) {
+            tiempoJuego = 300f;
+            aviso2Minutos = true;
+            aviso4Minutos = true;
+        }
+
+
+        intentarAparecerJefe(camara);
+        if (jefeAparecio == false) {
+            Enemigo nuevoEnemigo = generadorEnemigos.actualizar(delta, camara, tiempoJuego);
+            if (nuevoEnemigo != null) {
+                enemigos.add(nuevoEnemigo);
+            }
+        }
+        if (faseCamara != 0) {
+            actualizarPlano(delta, camara);
+            return;
+        }
+
+        if (jefe != null && jefe.estaVivo()) {
+            jefe.actualizar(delta, personaje, colisiones);
         }
 
         Consumible nuevo = generador.actualizar(delta);
+
         if (nuevo != null) {
             consumibles.add(nuevo);
         }
@@ -231,7 +261,143 @@ public class PantallaJuego extends ScreenAdapter {
         for (Enemigo enemigo : enemigos) {
           enemigo.actualizar(delta, personaje, colisiones);
         }
+
     }
+
+
+    private void intentarAparecerJefe(OrthographicCamera camara) {
+
+        if (jefeAparecio || tiempoJuego < 300f) {
+            return;
+        }
+
+        Vector2 punto = puntoAfuera(camara);
+
+        if (punto == null) {
+            return;
+        }
+
+        for (Enemigo enemigo : enemigos) {
+            enemigo.dispose();
+        }
+
+        enemigos.clear();
+
+        jefe = new Britany(punto.x, punto.y);
+
+        jefe.rugir();
+        jefeAparecio = true;
+        faseCamara = 1;
+        tiempoCamara = 0f;
+
+        camaraDesde.set(camara.position.x, camara.position.y);
+        camaraHasta.set(jefe.getX(), jefe.getY());
+    }
+
+    private void actualizarPlano(float delta, OrthographicCamera camara) {
+        tiempoCamara += delta;
+
+        float t = MathUtils.clamp(tiempoCamara / 1.5f, 0f, 1f);
+        float x = MathUtils.lerp(camaraDesde.x, camaraHasta.x, t);
+        float y = MathUtils.lerp(camaraDesde.y, camaraHasta.y, t);
+
+        camara.position.set(x, y, 0);
+        camara.update();
+
+        viewportJuego.apply();
+
+        if (tiempoCamara < 1.5f) {
+            return;
+        }
+
+        tiempoCamara = 0f;
+
+        if (faseCamara == 1) {
+
+            faseCamara = 2;
+            camaraDesde.set(jefe.getX(), jefe.getY());
+            camaraHasta.set(jefe.getX(), jefe.getY());
+
+        } else if (faseCamara == 2) {
+
+            faseCamara = 3;
+            camaraDesde.set(jefe.getX(), jefe.getY());
+            camaraHasta.set(personaje.getX(), personaje.getY());
+
+        } else {
+            faseCamara = 0;
+        }
+
+    }
+
+    private Vector2 puntoAfuera(OrthographicCamera camara) {
+
+        float margen = 2f;
+        float mitadAncho = camara.viewportWidth * camara.zoom / 2f;
+        float mitadAlto = camara.viewportHeight * camara.zoom / 2f;
+        float izquierda = camara.position.x - mitadAncho;
+        float derecha = camara.position.x + mitadAncho;
+        float abajo = camara.position.y - mitadAlto;
+        float arriba = camara.position.y + mitadAlto;
+
+        for (int i = 0; i < 12; i++) {
+
+            int lado = Aleatorio.generarEntero(0, 3);
+            float x = 0f;
+            float y = 0f;
+
+            boolean valido = false;
+
+            if (lado == 0 && izquierda > margen + 1f) {
+
+                x = (float) Aleatorio.generarDouble(0, izquierda - margen);
+                y = (float) Aleatorio.generarDouble(0, altoMapa - 1);
+                valido = true;
+
+            }
+            if (lado == 1 && derecha + margen < anchoMapa - 1f) {
+
+                x = (float) Aleatorio.generarDouble(derecha + margen, anchoMapa - 1);
+                y = (float) Aleatorio.generarDouble(0, altoMapa - 1);
+                valido = true;
+
+            }
+            if (lado == 2 && abajo > margen + 1f) {
+
+                x = (float) Aleatorio.generarDouble(0, anchoMapa - 1);
+                y = (float) Aleatorio.generarDouble(0, abajo - margen);
+                valido = true;
+
+            }
+            if (lado == 3 && arriba + margen < altoMapa - 1f) {
+
+                x = (float) Aleatorio.generarDouble(0, anchoMapa - 1);
+                y = (float) Aleatorio.generarDouble(arriba + margen, altoMapa - 1);
+                valido = true;
+
+            }
+
+            if (valido && !hayPared(x, y)) {
+                return new Vector2(x, y);
+            }
+
+        }
+
+        return null;
+    }
+
+    private boolean hayPared(float x, float y) {
+        int tileX = (int) x;
+        int tileY = (int) y;
+        if (tileX < 0 || tileY < 0
+            || tileX >= colisiones.getWidth()
+            || tileY >= colisiones.getHeight()) {
+            return true;
+        }
+        return colisiones.getCell(tileX, tileY) != null;
+    }
+
+
 
     private void golpearEnemigos() {
 
@@ -251,10 +417,22 @@ public class PantallaJuego extends ScreenAdapter {
                     }
                 }
             }
+
+            if (jefe != null && jefe.estaVivo() && personaje.getArma().obtenerLimites().overlaps(jefe.obtenerLimites())) {
+
+                jefe.recibirDanio((int) personaje.getDanio());
+                jefe.sonarDanio();
+
+            }
+
         }
     }
 
     private void actualizarCamara() {
+
+        if (faseCamara != 0) {
+            return;
+        }
         OrthographicCamera camara =
             (OrthographicCamera) viewportJuego.getCamera();
 
@@ -302,6 +480,10 @@ public class PantallaJuego extends ScreenAdapter {
 
         for (Enemigo enemigo : enemigos) {
             enemigo.dibujar(batch);
+        }
+
+        if (jefe != null) {
+            jefe.dibujar(batch);
         }
 
         batch.end();
@@ -523,5 +705,9 @@ public class PantallaJuego extends ScreenAdapter {
 
         sonidoOn.dispose();
         sonidoOff.dispose();
+
+        if (jefe != null) {
+            jefe.dispose();
+        }
     }
 }

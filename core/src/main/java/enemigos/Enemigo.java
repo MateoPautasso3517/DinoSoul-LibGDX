@@ -8,6 +8,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import personajes.Personaje;
+
 public abstract class Enemigo {
     private static final float TAMANIO = 1.5f;
 
