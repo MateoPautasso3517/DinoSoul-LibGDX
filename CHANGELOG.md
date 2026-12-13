@@ -1,8 +1,28 @@
 # Changelog - DinoSoul
 
+- documentación de los cambios en el proyecto.
+- utiliza el formato Keep A Changelog.
+
+## [1.2.0] - 2026-12-13
+### Added
+- Incorporación del jefe final.
+- Implementación de la pantalla de victoria.
+- Implementación de mecanica de alfajor.
+
+## [1.1.0] - 2026-12-12
+### Added
+- Implementación de la pantalla de historia.
+- Incorporación del potenciador de alfajor.
+
+### Changed
+- Actualización del README con las características del juego y un video demostrativo.
+
 ## [1.0.0] - 2026-12-07
 ### Added
 - Implementación de la pantalla de inicio final.
+
+### Changed
+- Actualización del CHANGELOG.
 
 ## [0.9.0] - 2026-12-06
 ### Added
@@ -92,4 +112,3 @@
 ## [0.0.1] - 2026-07-16
 ### Added
 - Incorporación de archivos iniciales al proyecto.
-
