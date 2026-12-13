@@ -11,14 +11,14 @@ import personajes.Personaje;
 public abstract class Enemigo {
     private static final float TAMANIO = 1.5f;
 
-    private static final int FRAME = 24;
-    private static final float DURACION_FRAME = 0.1f;
-    private static final int FRAME_CAMINATA = 4;
-    private static final int CANTIDAD_CAMINATA = 7;
-    private static final int FRAME_ATAQUE = 11;
-    private static final int CANTIDAD_ATAQUE = 3;
-    private static final int FRAME_DANIO_1 = 14;
-    private static final int FRAME_DANIO_2 = 16;
+    private  final int FRAME = 24;
+    private  final float DURACION_FRAME = 0.1f;
+    private  final int FRAME_CAMINATA = 4;
+    private  final int CANTIDAD_CAMINATA = 7;
+    private final int FRAME_ATAQUE = 11;
+    private final int CANTIDAD_ATAQUE = 3;
+    private final int FRAME_DANIO_1 = 14;
+    private final int FRAME_DANIO_2 = 16;
 
     private final Vector2 posicion;
     private final Texture textura;
@@ -85,6 +85,10 @@ public abstract class Enemigo {
         );
 
         if (direccion.len2() == 0f) {
+            return;
+        }
+
+        if (obtenerLimites().overlaps(jugador.obtenerLimites())) {
             return;
         }
 

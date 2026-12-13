@@ -12,10 +12,12 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class Arma {
 
-    private static final float DURACION_ATAQUE = 0.18f;
-    private static final float CORRECCION_ANGULO = -90f;
+    private final float DURACION_ATAQUE = 0.18f;
+    private final float CORRECCION_ANGULO = -90f;
 
-    private static Sound sonido;
+    private float multiplicadorVelocidadAtaque = 1f;
+
+    private Sound sonido;
 
     protected final Texture textura;
     protected final TextureRegion region;
@@ -109,7 +111,7 @@ public abstract class Arma {
         if (atacando) {
             tiempoAtaque += delta;
 
-            if (tiempoAtaque >= DURACION_ATAQUE) {
+            if (tiempoAtaque >= DURACION_ATAQUE / multiplicadorVelocidadAtaque) {
                 atacando = false;
             }
         }
@@ -172,6 +174,10 @@ public abstract class Arma {
             1f,
             angulo
         );
+    }
+
+    public void setMultiplicadorVelocidadAtaque(float multiplicador) {
+        this.multiplicadorVelocidadAtaque = multiplicador;
     }
 
     public void dispose() {

@@ -16,9 +16,9 @@ import com.dinosoul.DinoSoulMain;
 
 public class PantallaPausa extends ScreenAdapter {
 
-    private static final float ANCHO_BOTON = 340f;
-    private static final float ALTO_BOTON = 110f;
-    private static final float ESPACIO_BOTONES = 24f;
+    private  final float ANCHO_BOTON = 340f;
+    private  final float ALTO_BOTON = 110f;
+    private  final float ESPACIO_BOTONES = 24f;
 
     private final DinoSoulMain main;
     private final Batch batch;

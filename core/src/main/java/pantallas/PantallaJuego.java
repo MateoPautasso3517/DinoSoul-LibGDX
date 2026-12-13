@@ -36,10 +36,10 @@ import java.util.List;
 
 public class PantallaJuego extends ScreenAdapter {
 
-    private static final float ANCHO = 16f;
-    private static final float ALTO = 9f;
-    private static final float ZOOM_CAMARA = 2.3f;
-    private static final float UNIDAD_MUNDO = 1 / 16f;
+    private  final float ANCHO = 16f;
+    private  final float ALTO = 9f;
+    private  final float ZOOM_CAMARA = 2.3f;
+    private  final float UNIDAD_MUNDO = 1 / 16f;
 
     private final DinoSoulMain main;
     private final Batch batch;
@@ -70,8 +70,8 @@ public class PantallaJuego extends ScreenAdapter {
     private Music musicaFondo;
     private Sound sonidoAlarma;
 
-    private static final float TAM_ICONO_SONIDO = 40f;
-    private static final float MARGEN_SONIDO = 16f;
+    private final float TAM_ICONO_SONIDO = 40f;
+    private final float MARGEN_SONIDO = 16f;
 
     private final Texture sonidoOn;
     private final Texture sonidoOff;
@@ -137,7 +137,7 @@ public class PantallaJuego extends ScreenAdapter {
         float centroY = altoMapa / 2f;
 
         personaje = new Oliver(centroX, centroY);
-
+        consumibles.add(new Alfajor(centroX + 5, centroY));
     }
 
     private Texture crearPixel() {
@@ -219,6 +219,7 @@ public class PantallaJuego extends ScreenAdapter {
 
         OrthographicCamera camara = (OrthographicCamera) viewportJuego.getCamera();
         Enemigo nuevoEnemigo = generadorEnemigos.actualizar(delta, camara, tiempoJuego);
+
         if (nuevoEnemigo != null) {
             enemigos.add(nuevoEnemigo);
         }
@@ -229,7 +230,7 @@ public class PantallaJuego extends ScreenAdapter {
         }
 
         for (Enemigo enemigo : enemigos) {
-            enemigo.actualizar(delta, personaje, colisiones);
+          enemigo.actualizar(delta, personaje, colisiones);
         }
     }
 
@@ -266,7 +267,6 @@ public class PantallaJuego extends ScreenAdapter {
         float x = personaje.getX();
         float y = personaje.getY();
 
-        // Evitar que la cámara salga de los límites del mapa.
         if (anchoMapa > mitadAncho * 2) {
             x = MathUtils.clamp(x, mitadAncho, anchoMapa - mitadAncho);
         } else {
@@ -381,6 +381,7 @@ public class PantallaJuego extends ScreenAdapter {
 
 
         batch.setColor(Color.RED);
+
         batch.draw(
             pixel,
             barraX,

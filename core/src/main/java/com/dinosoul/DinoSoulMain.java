@@ -60,7 +60,6 @@ public class DinoSoulMain extends Game {
 
         batch.dispose();
 
-        fuente.dispose();
         fuenteHUD.dispose();
         fuenteTemporizador.dispose();
 
@@ -68,10 +67,6 @@ public class DinoSoulMain extends Game {
 
     public SpriteBatch getBatch() {
         return batch;
-    }
-
-    public BitmapFont getFuente() {
-        return fuente;
     }
 
     public BitmapFont getFuenteHUD() {
@@ -84,5 +79,8 @@ public class DinoSoulMain extends Game {
 
     public BitmapFont getFuentePausa() {
         return fuentePausa;
+    }
+
+    public BitmapFont getFuente() { return fuente;
     }
 }

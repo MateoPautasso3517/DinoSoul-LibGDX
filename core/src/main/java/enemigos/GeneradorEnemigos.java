@@ -5,8 +5,8 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import utilidades.Aleatorio;
 
 public class GeneradorEnemigos {
-    private static final int INTENTOS = 12;
-    private static final float MARGEN = 2f;
+    private final int INTENTOS = 12;
+    private final float MARGEN = 2f;
 
     private final float anchoMapa;
     private final float altoMapa;
@@ -80,7 +80,7 @@ public class GeneradorEnemigos {
                 valido = true;
             }
 
-            if (valido && hayPared(x, y) == false) {
+            if (valido && !hayPared(x, y)) {
                 return elegir(x, y);
             }
 

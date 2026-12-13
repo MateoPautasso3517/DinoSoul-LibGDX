@@ -10,6 +10,6 @@ public class Banana extends Consumible {
 
     @Override
     public void aplicarEfecto(Personaje personaje) {
-        personaje.agregarVida(20);
+        personaje.agregarVida(vidaARecuperar);
     }
 }

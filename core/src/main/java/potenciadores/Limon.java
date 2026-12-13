@@ -12,6 +12,7 @@ public class Limon extends Consumible{
     @Override
     public void aplicarEfecto(Personaje personaje) {
         personaje.agregarVelocidad(personaje.getVelocidad() * 0.25f, 10f);
+
         if (personaje.getTinte() == Color.PURPLE) {
             personaje.setTinte(Color.BROWN);
         } else {

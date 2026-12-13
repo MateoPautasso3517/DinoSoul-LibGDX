@@ -13,7 +13,7 @@ public abstract class Consumible {
     protected Texture textura;
     protected Rectangle rectangulo;
     protected boolean recolectado;
-    private static Sound sonido;
+    private Sound sonido;
 
     public Consumible(String rutaImagen, float x, float y, float ancho, float alto) {
         this.textura = new Texture(rutaImagen);

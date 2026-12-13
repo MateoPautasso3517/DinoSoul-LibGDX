@@ -10,7 +10,7 @@ public class GeneradorPotenciadores {
     private final float anchoMapa;
     private final float altoMapa;
     private final TiledMapTileLayer colisiones;
-    private float tiempoHastaProximo = 3f;
+    private float tiempoHastaProximo = 4f;
 
    public GeneradorPotenciadores(float anchoMapa, float altoMapa, TiledMapTileLayer colisiones) {
         this.anchoMapa = anchoMapa;

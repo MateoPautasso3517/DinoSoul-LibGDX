@@ -14,15 +14,15 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class Personaje {
 
-    private static final float ANCHO = 2f;
-    private static final float ALTO = 2f;
-    private static final float DURACION_FRAME = 0.12f;
-    private static final int CANTIDAD_FRAMES = 4;
+    private  final float ANCHO = 2f;
+    private  final float ALTO = 2f;
+    private  final float DURACION_FRAME = 0.12f;
+    private  final int CANTIDAD_FRAMES = 4;
 
-    private static final int ABAJO = 0;
-    private static final int IZQUIERDA = 1;
-    private static final int DERECHA = 2;
-    private static final int ARRIBA = 3;
+    private final int ABAJO = 0;
+    private final int IZQUIERDA = 1;
+    private final int DERECHA = 2;
+    private final int ARRIBA = 3;
 
     private final Vector2 posicion;
     private final Vector2 direccion = new Vector2();
@@ -41,7 +41,7 @@ public abstract class Personaje {
     private int fila = ABAJO;
 
     private int vida;
-    private final int vidaMax;
+    private int vidaMax;
 
     private float danio;
 
@@ -51,8 +51,14 @@ public abstract class Personaje {
     private float bonusDanio;
     private float tiempoBonusDanio;
 
+    private float bonusVidaMax;
+    private float tiempoBonusVidaMax;
+
     private float ralentizacion;
     private float tiempoRalentizacion;
+
+    private float multiplicadorAtaque = 1f;
+    private float tiempoBonusAtaque;
 
     private Sound sonidoDanio;
 
@@ -197,6 +203,7 @@ public abstract class Personaje {
         float mouseY
     ) {
         if (arma != null) {
+            arma.setMultiplicadorVelocidadAtaque(multiplicadorAtaque);
             arma.actualizar(
                 delta,
                 posicion.x,
@@ -211,6 +218,46 @@ public abstract class Personaje {
         actualizarBonusVelocidad(delta);
         actualizarBonusDanio(delta);
         actualizarRalentizacion(delta);
+        actualizarBonusVidaMax(delta);
+        actualizarBonusAtaque(delta);
+    }
+
+
+    private void actualizarBonusAtaque(float delta) {
+
+        if (tiempoBonusAtaque <= 0f) {
+            return;
+        }
+
+        tiempoBonusAtaque -= delta;
+
+        if (tiempoBonusAtaque <= 0f) {
+
+            multiplicadorAtaque = 1f;
+            tiempoBonusAtaque = 0f;
+
+        }
+    }
+
+    private void actualizarBonusVidaMax(float delta) {
+
+        if (tiempoBonusVidaMax <= 0f) {
+            return;
+        }
+
+        tiempoBonusVidaMax -= delta;
+
+        if (tiempoBonusVidaMax <= 0f) {
+
+            vidaMax -= Math.round(bonusVidaMax);
+            bonusVidaMax = 0f;
+            tiempoBonusVidaMax = 0f;
+
+            if (vida > vidaMax) {
+                vida = vidaMax;
+            }
+
+        }
     }
 
     private void actualizarBonusVelocidad(float delta) {
@@ -229,6 +276,8 @@ public abstract class Personaje {
                 setTinte(Color.WHITE);
             } else if (tinte == Color.BROWN) {
                 setTinte(Color.PURPLE);
+            } else {
+                setTinte(Color.WHITE);
             }
         }
     }
@@ -312,6 +361,24 @@ public abstract class Personaje {
         vida = Math.min(vida + cantidad, vidaMax);
     }
 
+    public void agregarVelocidadAtaque(float porcentaje, float duracion) {
+        multiplicadorAtaque = 1f + porcentaje;
+        tiempoBonusAtaque = duracion;
+    }
+
+    public void agregarVidaMax(float cantidad, float duracion) {
+
+        vidaMax -= Math.round(bonusVidaMax);
+        bonusVidaMax = cantidad;
+
+        vidaMax += Math.round(bonusVidaMax);
+        if (vida > vidaMax) {
+            vida = vidaMax;
+        }
+
+        tiempoBonusVidaMax = duracion;
+    }
+
     public void agregarVelocidad(float cantidad, float duracion) {
         velocidad -= bonusVelocidad;
 
@@ -331,7 +398,6 @@ public abstract class Personaje {
     }
 
 
-
     public void agregarDanio(float cantidad, float duracion) {
         danio -= bonusDanio;
 
@@ -342,6 +408,7 @@ public abstract class Personaje {
     }
 
     public void recibirDanio(int cantidad) {
+
         vida -= cantidad;
         if (vida < 0) {
             vida = 0;

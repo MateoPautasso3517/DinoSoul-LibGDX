@@ -32,9 +32,9 @@ public class Boton {
 
     public boolean soltoSobre(boolean mouseAntes, float mouseX, float mouseY) {
         boolean mouseAhora = Gdx.input.isButtonPressed(Input.Buttons.LEFT);
-        boolean solto = mouseAntes && mouseAhora == false;
+        boolean solto = mouseAntes && !mouseAhora;
 
-        if (solto == false) {
+        if (!solto) {
             return false;
         }
 

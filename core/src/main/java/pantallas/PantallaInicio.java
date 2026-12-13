@@ -17,17 +17,14 @@ public class PantallaInicio extends ScreenAdapter {
 
     private final DinoSoulMain main;
     private final Batch batch;
-    private final BitmapFont font;
 
     private final Viewport viewport = new ScreenViewport();
-    private final GlyphLayout layout = new GlyphLayout();
 
     private Texture fondo;
 
     public PantallaInicio(DinoSoulMain main) {
         this.main = main;
         this.batch = main.getBatch();
-        this.font = main.getFuente();
 
         fondo = new Texture(
             Gdx.files.internal("assets/pantallaInicio.jpeg")
@@ -52,7 +49,6 @@ public class PantallaInicio extends ScreenAdapter {
     }
 
     private void dibujarPantalla() {
-        ScreenUtils.clear(Color.BLACK);
 
         viewport.apply();
         batch.setProjectionMatrix(
@@ -64,18 +60,9 @@ public class PantallaInicio extends ScreenAdapter {
 
         batch.begin();
 
-        // Dibujar imagen de fondo
         batch.draw(fondo, 0, 0, ancho, alto);
 
         batch.end();
-    }
-
-    private void dibujarTextoCentrado(String texto, float centroX, float y) {
-        layout.setText(font, texto);
-
-        float x = centroX - layout.width / 2;
-
-        font.draw(batch, layout, x, y);
     }
 
 }
