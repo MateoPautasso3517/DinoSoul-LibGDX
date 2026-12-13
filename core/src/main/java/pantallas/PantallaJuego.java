@@ -33,6 +33,7 @@ import jefes.Jefe;
 import personajes.Oliver;
 import personajes.Personaje;
 import potenciadores.*;
+import sun.security.krb5.internal.crypto.Des;
 import utilidades.Aleatorio;
 
 import java.util.ArrayList;
@@ -94,6 +95,10 @@ public class PantallaJuego extends ScreenAdapter {
     private final Vector2 camaraDesde = new Vector2();
     private final Vector2 camaraHasta = new Vector2();
 
+    private final Texture flecha;
+
+    private Alfajor alfajorJefe;
+
     public PantallaJuego(DinoSoulMain main) {
         this.main = main;
         this.batch = main.getBatch();
@@ -114,6 +119,8 @@ public class PantallaJuego extends ScreenAdapter {
                 Gdx.files.internal("sonidos/Alarma.wav")
             );
         }
+
+        flecha = new Texture("assets/flecha.png");
 
     }
 
@@ -192,6 +199,11 @@ public class PantallaJuego extends ScreenAdapter {
             return;
         }
 
+        if (jefeAparecio && jefe != null && !jefe.estaVivo()) {
+            main.setScreen(new PantallaVictoria(main, this));
+            return;
+        }
+
         dibujarJuego();
         dibujarHUD();
     }
@@ -249,7 +261,24 @@ public class PantallaJuego extends ScreenAdapter {
         }
 
         if (jefe != null && jefe.estaVivo()) {
+
+            if (alfajorJefe != null && alfajorJefe.fueRecolectado() == false) {
+                jefe.irHacia(alfajorJefe.getCentroX(), alfajorJefe.getCentroY());
+            } else if (jefe != null) {
+                jefe.olvidarObjetivo();
+            }
+
+
             jefe.actualizar(delta, personaje, colisiones);
+
+            if (alfajorJefe != null
+                && alfajorJefe.fueRecolectado() == false
+                && alfajorJefe.toca(jefe.obtenerLimites())) {
+                jefe.comerAlfajor();
+                alfajorJefe.consumir();
+            }
+
+
         }
 
         Consumible nuevo = generador.actualizar(delta);
@@ -292,6 +321,10 @@ public class PantallaJuego extends ScreenAdapter {
 
         camaraDesde.set(camara.position.x, camara.position.y);
         camaraHasta.set(jefe.getX(), jefe.getY());
+
+        Vector2 puntoAlfajor = buscarAlfajor();
+        alfajorJefe = new Alfajor(puntoAlfajor.x, puntoAlfajor.y);
+        consumibles.add(alfajorJefe);
     }
 
     private void actualizarPlano(float delta, OrthographicCamera camara) {
@@ -486,6 +519,8 @@ public class PantallaJuego extends ScreenAdapter {
             jefe.dibujar(batch);
         }
 
+        dibujarFlechaAlfajor();
+
         batch.end();
     }
 
@@ -661,6 +696,84 @@ public class PantallaJuego extends ScreenAdapter {
         fuente.setColor(Color.WHITE);
     }
 
+    private Vector2 buscarAlfajor() {
+
+        for (int i = 0; i < 40; i++) {
+            float x = (float) Aleatorio.generarDouble(1, anchoMapa - 2);
+            float y = (float) Aleatorio.generarDouble(1, altoMapa - 2);
+            if (hayPared(x, y)) {
+                continue;
+            }
+            float alOliver = Vector2.dst2(x, y, personaje.getX(), personaje.getY());
+            float aBritany = Vector2.dst2(x, y, jefe.getX(), jefe.getY());
+            if (alOliver < aBritany) {
+                return new Vector2(x, y);
+            }
+        }
+        return new Vector2(
+            MathUtils.lerp(jefe.getX(), personaje.getX(), 0.85f),
+            MathUtils.lerp(jefe.getY(), personaje.getY(), 0.85f)
+        );
+    }
+
+    private void dibujarFlechaAlfajor() {
+
+        if (alfajorJefe == null || alfajorJefe.fueRecolectado()) {
+            return;
+        }
+
+        float dx = alfajorJefe.getCentroX() - personaje.getX();
+        float dy = alfajorJefe.getCentroY() - personaje.getY();
+
+
+        OrthographicCamera camara =
+            (OrthographicCamera) viewportJuego.getCamera();
+
+        float mitadAncho = camara.viewportWidth * camara.zoom / 2f;
+        float mitadAlto = camara.viewportHeight * camara.zoom / 2f;
+
+        boolean enPantalla =
+            Math.abs(alfajorJefe.getCentroX() - camara.position.x) < mitadAncho
+                && Math.abs(alfajorJefe.getCentroY() - camara.position.y) < mitadAlto;
+
+        if (enPantalla) {
+            return;
+        }
+
+        Vector2 direccion = new Vector2(dx, dy);
+
+        direccion.nor();
+
+        float distancia = 1.8f;
+
+        float alto = 1.4f;
+        float ancho = alto * flecha.getWidth() / flecha.getHeight();
+
+        float angulo = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
+
+        float x = personaje.getX() + direccion.x * distancia;
+        float y = personaje.getY() + direccion.y * distancia;
+
+        batch.draw(
+            flecha,
+            x - ancho / 2f,
+            y - alto / 2f,
+            ancho / 2f,
+            alto / 2f,
+            ancho,
+            alto,
+            1f,
+            1f,
+            angulo + 90f,
+            0,
+            0,
+            flecha.getWidth(),
+            flecha.getHeight(),
+            false,
+            false
+        );
+    }
+
     @Override
     public void show() {
         if (musicaFondo == null) {
@@ -709,5 +822,7 @@ public class PantallaJuego extends ScreenAdapter {
         if (jefe != null) {
             jefe.dispose();
         }
+
+        flecha.dispose();
     }
 }

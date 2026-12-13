@@ -12,11 +12,11 @@ public class Alfajor extends Consumible {
 
     @Override
     public void aplicarEfecto(Personaje personaje) {
-        personaje.agregarVidaMax(personaje.getVidaMax() * 0.40f, 20f);
+        personaje.agregarVidaMax(personaje.getVidaMax() * 0.40f, 10f);
         personaje.agregarVida(50);
-        personaje.agregarDanio(personaje.getDanio() * 0.50f, 20f);
-        personaje.agregarVelocidad(personaje.getVelocidad() * 0.40f, 20f);
-        personaje.agregarVelocidadAtaque(0.40f, 20f);
+        personaje.agregarDanio(personaje.getDanio() * 0.50f, 10f);
+        personaje.agregarVelocidad(personaje.getVelocidad() * 0.60f, 10f);
+        personaje.agregarVelocidadAtaque(0.40f, 10f);
 
         personaje.setTinte(Color.CORAL);
     }

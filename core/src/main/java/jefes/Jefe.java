@@ -20,8 +20,8 @@ public abstract class Jefe {
     private final TextureRegion[] frames;
     private TextureRegion frame;
 
-    private final int danio;
-    private final float velocidad;
+    private int danio;
+    private float velocidad;
     private final float ataquesPorSegundo;
     private int vida;
     private final int frameCaminata;
@@ -40,6 +40,19 @@ public abstract class Jefe {
 
     private final Sound sonidoDanio;
     private final Sound rugido;
+
+    private float bonusVelocidad;
+    private float tiempoBonusVelocidad;
+
+    private float bonusDanio;
+    private float tiempoBonusDanio;
+
+    private float multiplicadorAtaque = 1f;
+    private float tiempoBonusAtaque;
+
+    private boolean tieneObjetivo;
+    private float objetivoX;
+    private float objetivoY;
 
     public Jefe(
         float x,
@@ -110,9 +123,12 @@ public abstract class Jefe {
 
     private void moverHacia(Personaje jugador, float delta, TiledMapTileLayer colisiones) {
 
+        float destinoX = tieneObjetivo ? objetivoX : jugador.getX();
+        float destinoY = tieneObjetivo ? objetivoY : jugador.getY();
+
         Vector2 direccion = new Vector2(
-            jugador.getX() - posicion.x,
-            jugador.getY() - posicion.y
+            destinoX - posicion.x,
+            destinoY - posicion.y
         );
 
         if (direccion.len2() == 0f) {
@@ -133,37 +149,15 @@ public abstract class Jefe {
             miraIzquierda = false;
         }
 
-        float viejaX = posicion.x;
 
         posicion.x += direccion.x * velocidad * delta;
 
-        if (hayPared(colisiones, posicion.x, posicion.y)) {
-
-            posicion.x = viejaX;
-        }
 
         float viejaY = posicion.y;
 
         posicion.y += direccion.y * velocidad * delta;
 
-        if (hayPared(colisiones, posicion.x, posicion.y)) {
 
-            posicion.y = viejaY;
-        }
-
-    }
-    private boolean hayPared(TiledMapTileLayer capa, float x, float y) {
-
-        int tileX = (int) x;
-        int tileY = (int) y;
-
-        if (tileX < 0 || tileY < 0
-            || tileX >= capa.getWidth()
-            || tileY >= capa.getHeight()) {
-            return true;
-        }
-
-        return capa.getCell(tileX, tileY) != null;
     }
 
     private void intentarAtacar(float delta, Personaje jugador) {
@@ -179,10 +173,9 @@ public abstract class Jefe {
         }
 
         jugador.recibirDanio(danio);
-
         aplicarEfecto(jugador);
 
-        esperaAtaque = 1f / ataquesPorSegundo;
+        esperaAtaque = 1f / (ataquesPorSegundo * multiplicadorAtaque);
 
         if (!recibiendoDanio) {
             atacando = true;
@@ -255,6 +248,87 @@ public abstract class Jefe {
 
         return vida > 0;
 
+    }
+
+    public void irHacia(float x, float y) {
+
+        objetivoX = x;
+        objetivoY = y;
+        tieneObjetivo = true;
+    }
+
+    public void olvidarObjetivo() {
+        tieneObjetivo = false;
+    }
+
+    public void comerAlfajor() {
+        agregarDanio(danio * 0.50f, 20f);
+        agregarVelocidad(velocidad * 0.40f, 20f);
+        agregarVelocidadAtaque(0.40f, 20f);
+    }
+
+    public void agregarVelocidad(float cantidad, float duracion) {
+
+        velocidad -= bonusVelocidad;
+        bonusVelocidad = cantidad;
+        velocidad += bonusVelocidad;
+        tiempoBonusVelocidad = duracion;
+
+    }
+
+    public void agregarDanio(float cantidad, float duracion) {
+
+        danio -= bonusDanio;
+        bonusDanio = cantidad;
+        danio += bonusDanio;
+        tiempoBonusDanio = duracion;
+
+    }
+
+    public void agregarVelocidadAtaque(float porcentaje, float duracion) {
+
+        multiplicadorAtaque = 1f + porcentaje;
+        tiempoBonusAtaque = duracion;
+
+    }
+
+    private void actualizarBonus(float delta) {
+
+        if (tiempoBonusVelocidad > 0f) {
+
+            tiempoBonusVelocidad -= delta;
+
+            if (tiempoBonusVelocidad <= 0f) {
+
+                velocidad -= bonusVelocidad;
+                bonusVelocidad = 0f;
+                tiempoBonusVelocidad = 0f;
+
+            }
+        }
+
+        if (tiempoBonusDanio > 0f) {
+
+            tiempoBonusDanio -= delta;
+
+            if (tiempoBonusDanio <= 0f) {
+
+                danio -= bonusDanio;
+                bonusDanio = 0f;
+                tiempoBonusDanio = 0f;
+
+            }
+        }
+
+        if (tiempoBonusAtaque > 0f) {
+
+            tiempoBonusAtaque -= delta;
+            if (tiempoBonusAtaque <= 0f) {
+                multiplicadorAtaque = 1f;
+                tiempoBonusAtaque = 0f;
+
+            }
+        }
     }
 
     public float getX() {

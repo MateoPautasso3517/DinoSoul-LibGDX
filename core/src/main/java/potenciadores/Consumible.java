@@ -19,9 +19,27 @@ public abstract class Consumible {
         this.textura = new Texture(rutaImagen);
         this.recolectado = false;
         this.rectangulo = new Rectangle(x, y, ancho, alto);
+
         if (sonido == null) {
             sonido = Gdx.audio.newSound(Gdx.files.internal("sonidos/sonido_consumible.wav"));
         }
+
+    }
+
+    public boolean fueRecolectado() {
+        return recolectado;
+    }
+
+    public boolean toca(Rectangle otro) {
+        return rectangulo.overlaps(otro);
+    }
+
+    public void consumir() {
+        if (recolectado) {
+            return;
+        }
+        sonido.play();
+        recolectado = true;
     }
 
     public abstract void aplicarEfecto(Personaje personaje);
@@ -40,8 +58,17 @@ public abstract class Consumible {
         if (recolectado) return;
         batch.draw(textura, rectangulo.x, rectangulo.y, rectangulo.width, rectangulo.height);
     }
+
     public void dispose() {
         textura.dispose();
+    }
+
+    public float getCentroX() {
+        return rectangulo.x + rectangulo.width / 2f;
+    }
+
+    public float getCentroY() {
+        return rectangulo.y + rectangulo.height / 2f;
     }
 
 }
