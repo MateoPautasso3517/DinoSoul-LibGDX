@@ -25,7 +25,7 @@ public class GeneradorPotenciadores {
             return null;
         }
 
-        tiempoHastaProximo = (float) Aleatorio.generarDouble(4, 6);
+        tiempoHastaProximo = (float) Aleatorio.generarDouble(6, 8);
         return crearAleatorio();
     }
 

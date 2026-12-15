@@ -11,7 +11,7 @@ public class Britany extends Jefe {
             "assets/spritesheet_britany.png",
             700,
             25,
-            95f / 16f,
+            150f / 16f,
             1f,
             8,
             3,

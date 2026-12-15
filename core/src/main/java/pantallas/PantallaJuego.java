@@ -704,9 +704,9 @@ public class PantallaJuego extends ScreenAdapter {
             if (hayPared(x, y)) {
                 continue;
             }
-            float alOliver = Vector2.dst2(x, y, personaje.getX(), personaje.getY());
+            float aOliver = Vector2.dst2(x, y, personaje.getX(), personaje.getY());
             float aBritany = Vector2.dst2(x, y, jefe.getX(), jefe.getY());
-            if (alOliver < aBritany) {
+            if (aOliver < aBritany) {
                 return new Vector2(x, y);
             }
         }
